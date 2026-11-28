@@ -1,2 +1,41 @@
 An API is a defined set of rules, protocols, and interfaces that allows one application or component or servers to interact with another application or component or services.
 It's an interface through which software functionality or data can be accessed.
+
+It specifies:
+- What operations are available.
+- What inputs are expected.
+- How requests should be made.
+- What responses can be returned.
+- How errors are communicated.
+
+
+Here is an example of a weather API request.
+
+    Request
+    GET https://api.example.com/weather?city=Mumbai
+    Accept: application/json
+
+    ~ Let's break it down:
+      Component	Meaning
+        GET	HTTP method used to retrieve data
+        /weather	API endpoint
+        city=Mumbai	Query parameter
+        Accept	HTTP header
+        application/json	Expected response format
+
+    Response
+    HTTP/1.1 200 OK
+    Content-Type: application/json
+
+    Response body:
+    {
+      "city": "Mumbai",
+      "temperature": 28,
+      "unit": "Celsius",
+      "condition": "Cloudy"
+    }
+
+
+~ This is one of the biggest advantages of APIs: abstraction and separation of responsibilities.
+
+
