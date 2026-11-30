@@ -1,41 +1,332 @@
-An API is a defined set of rules, protocols, and interfaces that allows one application or component or servers to interact with another application or component or services.
-It's an interface through which software functionality or data can be accessed.
+- An API is a defined set of rules, protocols, and interfaces that allows one application or component or servers to interact with another application or component or services.
+  It's an interface through which software functionality or data can be accessed  
+- It specifies:
+     1) What operations are available.  
+     2) What inputs are expected.  
+     3) How requests should be made.  
+     4) What responses can be returned.  
+     5) How errors are communicated.  
+- Here is an example of a weather API request.
+       Request  
+          GET https://api.example.com/weather?city=Mumbai  
+          Accept: application/json  
+  
+        Let's break it down:  
+        Component	Meaning  
+          a) GET	HTTP method -  used to retrieve data  
+          b) /weather - 	API endpoint  
+          c) city=Mumbai - 	Query parameter  
+          d) Accept - 	HTTP header  
+          e) application/json -	Expected response format  
+  
+          Response  
+              HTTP/1.1 200 OK  
+              Content-Type: application/json  
+  
+          Response body:  
+         {  
+             "city": "Mumbai",  
+             "temperature": 28,  
+             "unit": "Celsius",  
+             "condition": "Cloudy"  
+          }  
+-
+- One of the biggest advantages of APIs: abstraction and separation of responsibilities.
+-
+-
+  | Incorrect understanding | Correct understanding |
+  |---|---|
+  | API means a server. | API is an interface, not necessarily a server. |
+  | API only connects two servers. | It connects software applications, components and services. |
+  | Every API is a REST API. | REST is one architectural style for designing APIs. |
+  | API always uses HTTP. | APIs can use HTTP, messaging protocols, library interfaces and others. |
+  | API always returns JSON. | APIs can return JSON, XML, text, binary data, etc. |
+-
+- There could be many more APIs involved.
+     For example:  
+          a) Authentication API  
+          b) Vector database API  
+          c) Document storage API  
+          d) Embedding model API  
+          e) LLM API  
+  number depends on the architecture.  
+-
+- Question: **Why shouldn't frontend directly access a database?
+- Answer : The backend API can:
+	1. Authenticate the user.
+	2. Check authorization permissions.
+	3. Fetch the required database records.
+	4. Apply business rules.
+	5. Return only permitted information.  
+This follows an important security principle called Least Privilege: give each user or component only the access it needs.
 
-It specifies:
-- What operations are available.
-- What inputs are expected.
-- How requests should be made.
-- What responses can be returned.
-- How errors are communicated.
+- Other reasons include:
+		- Database credentials should not be exposed to frontend users.
+		- Business logic should be centralized.
+		- Input validation should happen on the backend.
+		- Database changes shouldn't force frontend changes.
+		- Access can be logged and audited.
+-
+-
+- **Lesson 2: Client-Server Architecture**
+	- Client-server architecture is a distributed computing model in which a client requests resources or services from a server, and the server processes those requests and sends responses back.
+-
+- Imagine a bank.
+		- You are the customer.
+		- The bank employee receives your request.
+		- The bank's internal systems verify your information.
+		- The bank gives you the result.
+  You don't directly enter the bank's internal systems or database.  
+  
+  This is the basic idea of client-server architecture.  
+  In software:  
+		- Client: Requests information or functionality.
+		- Server: Receives requests, processes them and returns responses.
+-
+-
+- Understand the actual request-response lifecycle
+  Let's go step by step.  
+  
+      Step 1: User enters credentials  
+       User ID: rahul101  
+       Password: Rahul@123  
+  
+      Step 2: Frontend sends an HTTP request  
+      Example:  
+          POST /api/v1/auth/login HTTP/1.1  
+          Host: employee.example.com  
+          Content-Type: application/json  
+          Accept: application/json  
+  
+       Request body:  
+       {  
+           "username": "rahul101",  
+            "password": "Rahul@123"  
+        }  
+-
+  | Component | Purpose |
+  |---|---|
+  | POST | HTTP method |
+  | `/api/v1/auth/login` | API endpoint |
+  | Host | Target server |
+  | Content-Type | Format of request body |
+  | Accept | Expected response format |
+  | JSON body | Login credentials |
+-
+- Step 3: Backend receives the request
+  
+      The Python backend:  
+										- Validates the request structure.
+										- Finds the user record.
+										- Verifies the password hash.
+										- Checks whether the account is active.
+										- Establishes an authenticated session or issues a token.
+  
+     Step 4: Backend communicates with the database  
+       For example, the database may contain:  
+       {  
+           "user_id": 101,  
+           "username": "rahul101",  
+           "password_hash": " $argon2id$ ...",  
+           "role": "employee"  
+        }  
+  
+    The backend compares the submitted password with the stored hash using the password-hashing verification function.  
+  
+     It does not decrypt the stored password because secure password hashing is designed to be one-way.  
+  
+     Step 5: Backend sends a response  
+          Successful authentication could return:  
+          HTTP/1.1 200 OK  
+          Content-Type: application/json  
+  
+      {  
+         "message": "Login successful",  
+         "user": {  
+            "id": 101,  
+            "username": "rahul101",  
+            "role": "employee"  
+          },  
+         "access_token": "<access-token>"  
+       }  
+  
+       This is an illustrative response. A production system must protect tokens appropriately, and may use secure cookies instead of returning tokens in JSON.  
+  
+      Step 6: Frontend handles the response  
+									- Success: Navigate to the employee dashboard.
+									- Failure: Display an appropriate login error.
+       For invalid credentials, the backend might return:  
+           HTTP/1.1 401 Unauthorized  
+           Content-Type: application/json  
+  
+           {  
+             "error": "INVALID_CREDENTIALS",  
+             "message": "Invalid username or password"  
+            }  
+-
+-
+-
+  | Term | Meaning |
+  |---|---|
+  | Client | Application requesting a service |
+  | Server | Application or computer providing a service |
+  | Request | Message sent by the client |
+  | Response | Message returned by the server |
+  | Endpoint | Specific API address where an operation is available |
+  | Payload | Data carried in a request or response |
+  | Business logic | Rules governing how the application operates |
+  | Database | Persistent storage for application data |
+-
+-
+- Common mistakes
+     Mistake 1: Frontend validation is enough for security.  
+     Incorrect. Users can manipulate frontend code or send requests directly using Postman or curl.  
+  
+     Mistake 2: The backend always stores passwords.  
+     Incorrect. It stores password hashes, not recoverable plain-text passwords.  
+  
+     Mistake 3: Every request requires a database query.  
+     Incorrect. Some requests can be served from a cache or existing application state.  
+  
+     Mistake 4: Server and backend are exactly the same.  
+     Incorrect. A server is the environment or process providing services; backend refers to the application's server-side functionality.  
+  
+     Mistake 5: HTTP 200 means login successful.  
+     Not necessarily. HTTP 200 means the HTTP request was successfully processed. The business result must also be considered.  
+-
+	- Question : What exactly happens between clicking a Login button and receiving an HTTP response?
+	  Answer : Exchanging of data like username, password etc.. from the frontend input and process it in the server side to check the validation or authentication when any user click on that logic after providing their credinitials and accordingly to the validation it reterivies the response and the backend returns an appropriate HTTP status code and response body indicating whether the operation succeeded or failed.  
+-
+	- Question : Suppose the backend successfully validates the username and password, but the database becomes unavailable immediately afterwards when fetching the employee's profile.
+	  What should happen? Should the entire application crash?  
+	    
+	  Answer :  Authentication success does not guarantee that every subsequent business operation will succeed.  
+	      The backend should:  
+										- Handle the database exception.
+										- Avoid exposing internal database errors.
+										- Log the failure.
+										- Return an appropriate error response.
+										- Recover when the database becomes available.
+	  The application itself should not crash just because one dependency is unavailable.  
+	  Example:  
+	     HTTP/1.1 503 Service Unavailable  
+	     Content-Type: application/json  
+	     Retry-After: 30  
+	    
+	    {  
+	       "error": "SERVICE_UNAVAILABLE",  
+	       "message": "Employee information is temporarily unavailable.",  
+	       "retry_after": 30  
+	    }  
+-
+	- Question : Suppose your frontend sends a login request twice because the user clicks the Login button twice. Will the backend process both requests? Is that necessarily a problem?
+	  Answer :  Both requests may reach the backend. The backend doesn't automatically know that these requests originated from two clicks of the same button. It may process both requests independently.  
+	    Possible consequences:  
+								- Two access tokens might be issued.
+								- Two sessions might be created.
+								- Authentication logic might execute twice.
+								- Additional unnecessary database load might occur.
+	    How would we prevent this?  
+	       Frontend:  
+												- Disable the Login button after the first click.
+												- Show a loading indicator.
+												- Prevent accidental duplicate submissions.
+	       Backend:  
+												- Apply appropriate rate limiting.
+												- Control concurrent login attempts where necessary.
+												- Avoid unintended side effects.
+												- Use idempotency mechanisms for operations that require duplicate-request protection.
+	  One important distinction: Login is a POST operation and is not automatically idempotent(an operation or value produces the same result whether you apply it once or multiple times). However, duplicate login requests are not necessarily a serious problem if the authentication system is designed to handle them safely.  
+-
+	- Question : The database is unavailable, but Redis contains Rahul's employee profile. Should the backend always return the cached profile? Why or why not?
+	  Answer : As given scenario is database is unavailable so it might return from the cache memory his profile.Not completelty right the backend always return cached profile, as cache didn't have always updated data inside it, so it might check database for the updated data and accordingly update the cache.  
+	  When the database is available:  
+						- Backend checks Redis.
+						- If the data is fresh, it can return it.
+						- If the data is missing or stale, it retrieves updated data from the database and refreshes Redis.
+	  When the database is unavailable:  
+							- If Redis contains sufficiently fresh data, the backend may return it.
+							- If Redis contains expired or unreliable data, the backend should not blindly  return it.
+							- If no acceptable data exists, return an appropriate error.
+-
+	- Question :Rahul successfully logs in and receives a valid JWT access token. The database then becomes unavailable. Can Rahul still be authenticated when making another API request?
+	  Answer : If the system uses independently verifiable JWT access tokens, authentication can continue without a database lookup, provided all required validation checks can be performed. However, if authentication or authorization depends on live database checks, the request may fail  
+-
+-
+-
+- **Lesson 3 — HTTP Fundamentals**
+	- HTTP stands for Hypertext Transfer Protocol.
+	  HTTP is an application-layer protocol that defines how clients and servers exchange requests and responses over a network.  
+	    
+	  It defines:  
+			- How requests are structured.
+			- How responses are structured.
+			- Methods such as GET and POST.
+			- Headers and status codes.
+			- How resources are identified and transferred.
+	-
+	- HTTP is a protocol, not a programming language, framework or database.
+	- HTTP : Data is not protected by TLS encryption in transit.   vs        HTTPS : HTTP communication is protected using TLS.
+	-
+	- HTTPS is HTTP secured using TLS. TLS provides:
+			- Encryption: Protects data from being read by unauthorized parties while in transit.
+			- Integrity: Helps detect whether data was modified during transmission.
+			- Authentication: Helps the client verify the server's identity using its digital certificate.
+	  Example:  
+			- HTTP: Data can potentially be read or modified by someone intercepting the connection.
+			- HTTPS: The connection is encrypted and protected using TLS.
+	-
+	- Important: HTTPS doesn't automatically make your application secure. You still need authentication, authorization, validation and other security controls.
+	-
+	- **Common misconceptions**
+	    
+	  | Misconception | Correct understanding |
+	  |---|---|
+	  | HTTP is a programming language. | It's a communication protocol. |
+	  | HTTPS and HTTP are completely different protocols. | HTTPS is HTTP secured using TLS. |
+	  | HTTP always returns JSON. | It supports multiple representation formats. |
+	  | HTTPS guarantees application security. | It protects communication in transit, not every aspect of the application. |
+	-
+	- HTTP is stateless: the protocol does not automatically remember the previous request when processing the next one.Each request must carry the information needed to process it, such as an authentication token.
+	    
+	  Important: Stateless does not mean your application cannot remember users. Applications can maintain sessions using cookies, session stores, databases, or tokens  
+	-
+	- Note : HTTPS protects your login credentials while travelling over the network. Authentication verifies those credentials. Authorization determines whether that user can access /admin/reports
+	-
+	- Imagine you build a banking application:
+			- Angular frontend communicates with Python FastAPI.
+			- The application uses HTTPS.
+			- A user successfully logs in and receives an authentication token.
+			- The user tries to access another customer's account by changing the account ID in the API URL.
+	  Question: HTTPS is already enabled, so why can this user still potentially access another customer's account? What should the backend do to prevent it?  
+	  **Answer** :  
+	  Correct backend authorization flow  
+				1. Receive request  
+Customer A requests /accounts/202 with their authentication token.
+				2. Validate token  
+Verify the token's signature, expiry and relevant claims.
+				3. Identify the logged-in customer  
+Extract Customer A's identity from the validated token.
+				4. Check authorization  
+Verify that Customer A has permission to access account 202.
+				5. Return the result  
+Authorized  
+Return account data.  
+Not authorized  
+Return 403 Forbidden (or an appropriate 404 Not Found where resource existence should be concealed).  
+  
+Example in Python FastAPI :-  
+@app.get("/accounts/{account_id}")  
+def get_account(  
+account_id: int,  
+current_user: User = Depends(get_current_user)  
+):  
+account = db.get_account(account_id)
 
-
-Here is an example of a weather API request.
-
-    Request
-    GET https://api.example.com/weather?city=Mumbai
-    Accept: application/json
-
-    ~ Let's break it down:
-      Component	Meaning
-        GET	HTTP method used to retrieve data
-        /weather	API endpoint
-        city=Mumbai	Query parameter
-        Accept	HTTP header
-        application/json	Expected response format
-
-    Response
-    HTTP/1.1 200 OK
-    Content-Type: application/json
-
-    Response body:
-    {
-      "city": "Mumbai",
-      "temperature": 28,
-      "unit": "Celsius",
-      "condition": "Cloudy"
-    }
-
-
-~ This is one of the biggest advantages of APIs: abstraction and separation of responsibilities.
-
-
+	- if not account:
+	        raise HTTPException(status_code=404)  
+	- if account.owner_id != current_user.id:
+	        raise HTTPException(status_code=403)  
+	- return account
+-
+	-
